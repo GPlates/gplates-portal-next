@@ -31,7 +31,8 @@ const GCombobox = ({ allListItems, currentItem, setCurrentItem }: GComboboxProps
       setListItems(allListItems);
     } else {
       setListItems(
-        listItems.filter((item) => {
+        // the filtered list was being filtered again thus, changed to the original list is give now
+        allListItems.filter((item) => {
           return item.startsWith(e.target.value);
         })
       );
