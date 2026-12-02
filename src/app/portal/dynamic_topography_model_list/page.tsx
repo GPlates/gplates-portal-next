@@ -45,7 +45,6 @@ export default function DynamicTopographyModelListPage() {
         </p>
         <div className="dt-sponsor">
           <a href="http://www.auscope.org.au/" target="_blank" rel="noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img alt="AuScope Logo" src="/img/AuScope-logo.png" />
           </a>
           <p>

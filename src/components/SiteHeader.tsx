@@ -10,9 +10,11 @@ type SiteHeaderProps = {
    * the page scrolls (landing page).
    */
   variant?: 'default' | 'overlay';
+  /** Show the Log In / Sign Up links. The landing page hides them. */
+  showAuthLinks?: boolean;
 };
 
-export function SiteHeader({ variant = 'default' }: SiteHeaderProps) {
+export function SiteHeader({ variant = 'default', showAuthLinks = true }: SiteHeaderProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -92,14 +94,16 @@ export function SiteHeader({ variant = 'default' }: SiteHeaderProps) {
             </div>
           </div>
 
-          <div className="nav-auth">
-            <a href="/ac/login" className="auth-link">
-              <span className="glyphicon">&#x2709;</span> Log In
-            </a>
-            <a href="/ac/signup" className="auth-link signup-link">
-              <span className="glyphicon">&#x1F464;</span> Sign Up
-            </a>
-          </div>
+          {showAuthLinks && (
+            <div className="nav-auth">
+              <a href="/ac/login" className="auth-link">
+                <span className="glyphicon">&#x2709;</span> Log In
+              </a>
+              <a href="/ac/signup" className="auth-link signup-link">
+                <span className="glyphicon">&#x1F464;</span> Sign Up
+              </a>
+            </div>
+          )}
         </div>
       </nav>
     </header>

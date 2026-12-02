@@ -205,7 +205,7 @@ export default function HomePage() {
 
   return (
     <main className={`landing ${poppins.variable} ${openSans.variable}`}>
-      <SiteHeader variant="overlay" />
+      <SiteHeader variant="overlay" showAuthLinks={false} />
 
       {/* ---------- Hero ---------- */}
       <section className="lp-hero" aria-labelledby="lp-hero-title">

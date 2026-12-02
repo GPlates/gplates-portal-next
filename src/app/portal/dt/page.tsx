@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { SiteFooter } from '../../../components/SiteFooter';
 import { SiteHeader } from '../../../components/SiteHeader';
 import { MODEL_ENTRIES, REFERENCES, viewerUrl } from '../../../lib/dynamicTopography/service';
@@ -17,13 +17,21 @@ const PAPERS = REFERENCES.map((ref) => ({
   models: MODEL_ENTRIES.filter((e) => e.refs.includes(ref.name)),
 })).filter((p) => p.models.length > 0);
 
-export default function DynamicTopographyModelsByPaperPage() {
-  const [open, setOpen] = useState<string>(PAPERS[0]?.name ?? '');
+function subscribeToHash(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
 
-  useEffect(() => {
-    const hash = decodeURIComponent(window.location.hash.slice(1));
-    if (hash && PAPERS.some((p) => p.name === hash)) setOpen(hash);
-  }, []);
+const readHash = () => decodeURIComponent(window.location.hash.slice(1));
+const noHashOnServer = () => '';
+
+export default function DynamicTopographyModelsByPaperPage() {
+  // The panel the user last opened or closed ('' = all closed); null until they touch one.
+  const [chosen, setChosen] = useState<string | null>(null);
+  const hash = useSyncExternalStore(subscribeToHash, readHash, noHashOnServer);
+  const hashPaper = PAPERS.some((p) => p.name === hash) ? hash : null;
+  const open = chosen ?? hashPaper ?? PAPERS[0]?.name ?? '';
+  const setOpen = setChosen;
 
   return (
     <main className="portal-page">
