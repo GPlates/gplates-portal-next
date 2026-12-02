@@ -12,7 +12,8 @@ export type PortalApp = {
 
 export type Person = { name: string; title: string; work: string; url: string; photoUrl: string };
 
-export type Sponsor = { name: string; description: string; logoUrl: string; url: string };
+/** featured sponsors are shown on the first row of logos. */
+export type Sponsor = { name: string; description: string; logoUrl: string; url: string; featured?: boolean };
 
 export const appCategories: { id: AppCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -56,9 +57,9 @@ export const apps: PortalApp[] = [
 
 export const people: Person[] = [
   { name: 'Dietmar Müller', title: 'Professor of Geophysics', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/dietmar.muller.php', photoUrl: '/img/dietmar-180x180.png' },
-  { name: 'Xiaodong Qin', title: 'Web Architect & Developer', work: 'The University of Sydney', url: 'https://www.linkedin.com/in/michael-chin-38745913', photoUrl: '/img/qin-180x180.png' },
-  { name: 'Simon Williams', title: 'Future Fellow', work: 'University of Tasmania', url: 'https://www.researchgate.net/profile/Simon_Williams9', photoUrl: '/img/Simon_Williams-180x180.png' },
-  { name: 'Adriana Dutkiewicz', title: 'Future Fellow', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/adriana.dutkiewicz.php', photoUrl: '/img/Adriana-180x180.jpg' },
+  { name: 'Xiaodong Qin', title: 'Research Software Engineer', work: 'The University of Sydney', url: 'https://www.linkedin.com/in/michael-chin-38745913', photoUrl: '/img/qin-180x180.png' },
+  { name: 'Simon Williams', title: 'Associate Professor', work: 'University of Tasmania', url: 'https://www.researchgate.net/profile/Simon_Williams9', photoUrl: '/img/Simon_Williams-180x180.png' },
+  { name: 'Adriana Dutkiewicz', title: 'Associate Professor', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/adriana.dutkiewicz.php', photoUrl: '/img/Adriana-180x180.jpg' },
   { name: "Simon O'Callaghan", title: 'Senior Research Engineer', work: 'Data61', url: 'https://www.linkedin.com/in/simon-o-callaghan-07587633/', photoUrl: '/img/Simon-180x180.jpg' },
   { name: 'David Sandwell', title: 'Professor of Geophysics', work: 'Scripps Institution of Oceanography', url: 'http://topex.ucsd.edu/sandwell/', photoUrl: '/img/sandwell-180x180.jpg' },
   { name: 'Stefan Maus', title: 'Senior Scientist, Geomagnetism', work: '(CIRES) University of Colorado', url: 'http://geomag.org/info/smaus.html', photoUrl: '/img/stefan-180x180.jpg' },
@@ -77,18 +78,20 @@ export const people: Person[] = [
 
 export const sponsors: Sponsor[] = [
   {
+    name: 'The University of Sydney',
+    description:
+      'is an Australian public research university in Sydney. Founded in 1850, it is Australia\'s first university and is regarded as one of its most prestigious. In 2015, it was ranked 45th in the QS World University Rankings. Additionally, Sydney graduates have been ranked the most employable in Australia and 14th most employable in the world, in the top 0.1%. Five Nobel and two Crafoord laureates have been affiliated with the university as graduates and faculty. Its campus is ranked in the top 10 of the world\'s most beautiful universities by the British Daily Telegraph and The Huffington Post, spreading across the inner-city suburbs of Camperdown and Darlington.',
+    logoUrl: '/img/USyd-logo.png',
+    url: 'http://sydney.edu.au/',
+    featured: true,
+  },
+  {
     name: 'AuScope',
     description:
       'was designed to put Australia at the forefront of international geoscience and geospatial research and to create geoscience applications for the next generation. Its aim was to assist in building Australia\'s wealth through improved and sustainable discovery, development and management of our minerals, energy and groundwater assets. It provides a step-change in our ability to spatially map Australia\'s location and internal deformation, in particular enhancing our ability to contribute to natural hazard prediction and management, both here and for our immediate neighbours.',
     logoUrl: '/img/AuScope-logo.png',
-    url: 'http://www.auscope.org.au/'
-  },
-  {
-    name: 'The University of Sydney',
-    description:
-      'is an Australian public research university in Sydney. Founded in 1850, it is Australia\'s first university and is regarded as one of its most prestigious. In 2015, it was ranked 45th in the QS World University Rankings. Additionally, Sydney graduates have been ranked the most employable in Australia and 14th most employable in the world, in the top 0.1%. Five Nobel and two Crafoord laureates have been affiliated with the university as graduates and faculty. Its campus is ranked in the top 10 of the world\'s most beautiful universities by the British Daily Telegraph and The Huffington Post, spreading across the inner-city suburbs of Camperdown and Darlington.',
-    logoUrl: '/img/usyd-logo-black.png',
-    url: 'http://sydney.edu.au/'
+    url: 'http://www.auscope.org.au/',
+    featured: true,
   },
   {
     name: 'EarthByte',

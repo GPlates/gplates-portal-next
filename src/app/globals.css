@@ -74,6 +74,12 @@ img {
   display: block;
 }
 
+.brand-link .brand-icon {
+  height: 32px;
+  margin-top: -4px;
+  margin-right: 10px;
+}
+
 .nav-menu-wrap {
   flex: 1;
   display: flex;
@@ -104,44 +110,6 @@ img {
 .nav-link:focus-visible {
   color: #ffffff;
   border-bottom-color: #5bc0de;
-}
-
-.nav-auth {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.auth-link {
-  color: #e8edf5;
-  font-weight: 500;
-  font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 4px;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.auth-link:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
-.signup-link {
-  background: #5bc0de;
-  color: #ffffff;
-}
-
-.signup-link:hover {
-  background: #46b8da;
-  color: #ffffff;
-}
-
-.glyphicon {
-  font-size: 13px;
 }
 
 .legacy-footer {
@@ -339,6 +307,35 @@ img {
   right: 0;
 }
 
+/* effect="fade": stack every image and crossfade, with a slow zoom on the active one. */
+.screenshot-carousel.carousel-fade .carousel-stage {
+  display: grid;
+  overflow: hidden;
+}
+
+.screenshot-carousel.carousel-fade .carousel-stage img {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1s ease, transform 6s ease-out;
+}
+
+.screenshot-carousel.carousel-fade .carousel-stage img.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.screenshot-carousel.carousel-fade .carousel-control {
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenshot-carousel.carousel-fade .carousel-stage img {
+    transform: none;
+    transition: opacity 0.2s linear;
+  }
+}
+
 @media (max-width: 760px) {
   .screenshot-carousel {
     width: 100%;
@@ -375,11 +372,6 @@ img {
 
   .nav-menu-group {
     gap: 0;
-  }
-
-  .nav-auth {
-    gap: 8px;
-    font-size: 12px;
   }
 
   .copyright-long {

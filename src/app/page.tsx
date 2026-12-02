@@ -1,7 +1,7 @@
 'use client';
 
-import { Open_Sans, Poppins } from 'next/font/google';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Open_Sans, Poppins, Source_Serif_4 } from 'next/font/google';
+import { useMemo, useState, type ReactNode } from 'react';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
 import { appCategories, apps, people, sponsors, type AppCategory } from './landingData';
@@ -9,8 +9,7 @@ import './landing.css';
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--lp-font-heading' });
 const openSans = Open_Sans({ subsets: ['latin'], variable: '--lp-font-body' });
-
-const PORTAL_LAUNCH_YEAR = 2015;
+const sourceSerif = Source_Serif_4({ subsets: ['latin'], weight: ['600'], variable: '--lp-font-display' });
 
 /* ---------- small inline icons (stroke icons, inherit currentColor) ---------- */
 
@@ -63,6 +62,12 @@ const icons: Record<string, ReactNode> = {
     </>
   ),
   chevron: <path d="m6 9 6 6 6-6" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
 };
 
 function Icon({ name, size = 24 }: { name: keyof typeof icons; size?: number }) {
@@ -83,60 +88,49 @@ function Icon({ name, size = 24 }: { name: keyof typeof icons; size?: number }) 
   );
 }
 
-/* ---------- counters ---------- */
-
-function Counter({ value, label }: { value: number; label: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  // The server renders the final value; on the client, count up from zero the
-  // first time the counter scrolls into view (writes to the DOM, not state).
-  useEffect(() => {
-    const node = ref.current;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!node || reduceMotion || !('IntersectionObserver' in window)) return;
-
-    let frame = 0;
-    node.textContent = '0';
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        const start = performance.now();
-        const duration = 1400;
-        const tick = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
-          node.textContent = String(Math.round(value * (1 - Math.pow(1 - t, 3))));
-          if (t < 1) frame = requestAnimationFrame(tick);
-        };
-        frame = requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      node.textContent = String(value);
-    };
-  }, [value]);
-
-  return (
-    <div className="lp-counter">
-      <span className="lp-counter-value" ref={ref} suppressHydrationWarning>
-        {value}
-      </span>
-      <p>{label}</p>
-    </div>
-  );
-}
-
 /* ---------- content ---------- */
 
 const capabilities = [
-  { icon: 'globe', title: '3D visualisation', text: 'Explore geophysical and geological grids on an interactive Cesium globe, right in the browser.' },
-  { icon: 'layers', title: 'Plate reconstructions', text: 'Rewind gravity, magnetics, geology and age grids through geological time with GPlates.' },
+  {
+    icon: 'globe',
+    title: '3D visualisation',
+    text: (
+      <>
+        Explore geophysical and geological grids on an interactive{' '}
+        <a href="https://cesium.com/" target="_blank" rel="noreferrer">
+          Cesium
+        </a>{' '}
+        globe, right in the browser.
+      </>
+    ),
+  },
+  {
+    icon: 'layers',
+    title: 'Plate reconstructions',
+    text: (
+      <>
+        Rewind gravity, magnetics, geology and age grids through geological time with{' '}
+        <a href="https://www.gplates.org/" target="_blank" rel="noreferrer">
+          GPlates
+        </a>
+        .
+      </>
+    ),
+  },
   { icon: 'mountain', title: 'Dynamic topography', text: 'Inspect surface dynamic topography from mantle convection models.' },
-  { icon: 'code', title: 'Reconstruction services', text: 'Reconstruct your own points and files with pyGPlates-powered web services.' },
+  {
+    icon: 'code',
+    title: 'Reconstruction services',
+    text: (
+      <>
+        Reconstruct your own points and files with{' '}
+        <a href="https://gplates.github.io/GPlates/pygplates/stable/" target="_blank" rel="noreferrer">
+          pyGPlates
+        </a>
+        -powered web services.
+      </>
+    ),
+  },
 ] as const;
 
 const services = [
@@ -185,6 +179,30 @@ const socialLinks = [
   { href: 'https://www.instagram.com/explore/tags/earthbyte/top/', label: 'Instagram', icon: '/img/instagram-128x128.png' },
 ];
 
+/* A few twinkling stars, kept to the dark edges of the hero (away from the globe). */
+const stars = [
+  { top: 14, left: 6, size: 2, delay: 0, duration: 3.2 },
+  { top: 24, left: 19, size: 1.5, delay: 1.4, duration: 4.1 },
+  { top: 38, left: 4, size: 2.5, delay: 2.2, duration: 3.6 },
+  { top: 52, left: 14, size: 1.5, delay: 0.6, duration: 4.6 },
+  { top: 66, left: 7, size: 2, delay: 3.1, duration: 3.9 },
+  { top: 78, left: 21, size: 1.5, delay: 1.9, duration: 5.2 },
+  { top: 88, left: 10, size: 2.5, delay: 0.3, duration: 4.4 },
+  { top: 18, left: 30, size: 1.5, delay: 2.7, duration: 3.4 },
+  { top: 12, left: 93, size: 2, delay: 1.1, duration: 4.8 },
+  { top: 30, left: 97, size: 1.5, delay: 3.6, duration: 3.7 },
+  { top: 86, left: 95, size: 2, delay: 2.4, duration: 4.2 },
+  { top: 94, left: 33, size: 1.5, delay: 0.9, duration: 5 },
+];
+
+const resourceLinks = [
+  { title: 'GPlates', text: 'Desktop software for interactive plate tectonic reconstructions.', href: 'https://www.gplates.org/' },
+  { title: 'GPlately', text: 'Python tools for plate reconstructions and plotting, built on pyGPlates.', href: 'https://github.com/GPlates/gplately' },
+  { title: 'pyGPlates', text: 'The Python library for GPlates functionality, with full documentation.', href: 'https://gplates.github.io/GPlates/pygplates/stable/' },
+  { title: 'GPlates Web Service', text: 'REST API for reconstructing points, polygons and rasters with published plate models.', href: 'https://gwsdoc.gplates.org/' },
+  { title: 'EarthByte', text: 'The research group behind GPlates and the GPlates Portal.', href: 'https://www.earthbyte.org/' },
+];
+
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 function SectionHeader({ title, description }: { title: string; description: string }) {
@@ -199,19 +217,38 @@ function SectionHeader({ title, description }: { title: string; description: str
 
 export default function HomePage() {
   const [filter, setFilter] = useState<AppCategory | 'all'>('all');
-  const yearsOnline = new Date().getFullYear() - PORTAL_LAUNCH_YEAR;
 
-  const visibleApps = useMemo(() => (filter === 'all' ? apps : apps.filter((app) => app.category === filter)), [filter]);
+  const [query, setQuery] = useState('');
+
+  const visibleApps = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return apps.filter((app) => (filter === 'all' || app.category === filter) && (!q || app.name.toLowerCase().includes(q)));
+  }, [filter, query]);
 
   return (
-    <main className={`landing ${poppins.variable} ${openSans.variable}`}>
-      <SiteHeader variant="overlay" showAuthLinks={false} />
+    <main className={`landing ${poppins.variable} ${openSans.variable} ${sourceSerif.variable}`}>
+      <SiteHeader variant="overlay" />
 
       {/* ---------- Hero ---------- */}
       <section className="lp-hero" aria-labelledby="lp-hero-title">
+        <div className="lp-stars" aria-hidden="true">
+          {stars.map((star, i) => (
+            <span
+              key={i}
+              className="lp-star"
+              style={{
+                top: `${star.top}%`,
+                left: `${star.left}%`,
+                width: star.size,
+                height: star.size,
+                animationDelay: `${star.delay}s`,
+                animationDuration: `${star.duration}s`,
+              }}
+            />
+          ))}
+        </div>
         <div className="lp-hero-inner">
-          <img className="lp-hero-logo" src="/img/newlogo.svg" alt="GPlates logo" width={84} height={84} />
-          <h1 id="lp-hero-title">Your Gateway to an Interactive Virtual Earth</h1>
+          <h1 id="lp-hero-title">Gateway to an Interactive Virtual Earth</h1>
           <p className="lp-hero-lead">
             Explore geophysical and geological data in 3D, and reconstruct the planet through deep time, all in your
             browser.
@@ -247,14 +284,22 @@ export default function HomePage() {
       <section id="about" className="lp-section lp-about">
         <div className="container lp-about-grid">
           <div className="lp-about-copy">
-            <h2 className="lp-about-title">One portal, the whole Earth through time</h2>
+            <h2 className="lp-about-title">The Earth Through Time</h2>
             <p>
-              The GPlates Portal is a gateway to web applications for the interactive visualisation of cutting-edge
+              The <strong>GPlates Portal</strong> is a gateway to web applications for the interactive visualisation of cutting-edge
               geoscience datasets. It is built by the{' '}
               <a href="https://www.earthbyte.org/" target="_blank" rel="noreferrer">
                 EarthByte Group
               </a>{' '}
-              at the University of Sydney, developers of the open-source plate reconstruction software GPlates.
+              at the{' '}
+              <a href="https://www.sydney.edu.au/" target="_blank" rel="noreferrer">
+                University of Sydney
+              </a>
+              , developers of the open-source plate reconstruction software{' '}
+              <a href="https://www.gplates.org/" target="_blank" rel="noreferrer">
+                GPlates
+              </a>
+              .
             </p>
             <ul className="lp-icon-boxes">
               {capabilities.map((item) => (
@@ -271,29 +316,20 @@ export default function HomePage() {
             </ul>
           </div>
           <div className="lp-about-media">
-            <img
-              src="/img/agegrid-recon-1-800x470.png"
-              alt="Reconstructed seafloor age grid on the GPlates Portal globe"
-              width={800}
-              height={470}
-              loading="lazy"
-            />
+            <div className="lp-about-video">
+              <iframe
+                src="https://www.youtube.com/embed/y17KXFA0LAM?autoplay=1&mute=1&playsinline=1&loop=1&playlist=y17KXFA0LAM&rel=0&modestbranding=1"
+                title="GPlates and Prof Dietmar Muller at 10 Year Celebration of AuScope"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ---------- Facts ---------- */}
-      <section className="lp-section lp-facts">
-        <div className="container">
-          <SectionHeader title="Facts" description="Free, open and running in any modern web browser." />
-          <div className="lp-counters">
-            <Counter value={apps.length} label="Interactive apps" />
-            <Counter value={people.length} label="Contributors" />
-            <Counter value={sponsors.length} label="Partner institutions" />
-            <Counter value={yearsOnline} label="Years online" />
-          </div>
-        </div>
-      </section>
 
       {/* ---------- Services ---------- */}
       <section className="lp-section lp-services">
@@ -336,7 +372,18 @@ export default function HomePage() {
       {/* ---------- Apps (portfolio) ---------- */}
       <section id="apps" className="lp-section lp-apps">
         <div className="container">
-          <SectionHeader title="Applications" description="Launch any app straight into the globe, or read the details first." />
+          <SectionHeader title="Applications" description="Explore the Earth, past and present, in your browser." />
+
+          <div className="lp-app-search">
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search apps"
+              aria-label="Search applications"
+            />
+          </div>
 
           <div className="lp-filters" role="group" aria-label="Filter applications">
             {appCategories.map((category) => (
@@ -376,6 +423,12 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+          {visibleApps.length === 0 ? (
+            <p className="lp-app-empty">
+              No apps match &ldquo;{query.trim()}&rdquo;
+              {filter === 'all' ? '' : ' in this category'}.
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -403,10 +456,16 @@ export default function HomePage() {
         <div className="container">
           <SectionHeader title="Sponsors & partners" description="The GPlates Portal is supported by these organisations." />
           <div className="lp-sponsor-logos">
-            {sponsors.map((sponsor) => (
-              <a key={sponsor.name} href={sponsor.url} target="_blank" rel="noreferrer" title={sponsor.name}>
-                <img src={sponsor.logoUrl} alt={`${sponsor.name} logo`} loading="lazy" />
-              </a>
+            {[true, false].map((featured) => (
+              <div key={String(featured)} className="lp-sponsor-row">
+                {sponsors
+                  .filter((sponsor) => Boolean(sponsor.featured) === featured)
+                  .map((sponsor) => (
+                    <a key={sponsor.name} href={sponsor.url} target="_blank" rel="noreferrer" title={sponsor.name}>
+                      <img src={sponsor.logoUrl} alt={`${sponsor.name} logo`} loading="lazy" />
+                    </a>
+                  ))}
+              </div>
             ))}
           </div>
           <div className="lp-sponsor-list">
@@ -420,6 +479,27 @@ export default function HomePage() {
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ---------- Links ---------- */}
+      <section id="links" className="lp-section lp-links">
+        <div className="container">
+          <SectionHeader title="Links" description="Software, libraries and research behind the portal." />
+          <ul className="lp-link-grid">
+            {resourceLinks.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="lp-link-card" target="_blank" rel="noreferrer">
+                  <span className="lp-link-title">
+                    {link.title}
+                    <Icon name="launch" size={16} />
+                  </span>
+                  <span className="lp-link-text">{link.text}</span>
+                  <span className="lp-link-url">{link.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

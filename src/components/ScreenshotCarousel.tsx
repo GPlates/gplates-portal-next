@@ -12,9 +12,20 @@ type ScreenshotCarouselProps = {
   autoplayMs?: number;
   label?: string;
   initialIndex?: number;
+  /** 'fade' crossfades between images with a gentle zoom; 'none' swaps them instantly. */
+  effect?: 'none' | 'fade';
+  /** Show the previous / next arrow buttons over the image. */
+  showArrows?: boolean;
 };
 
-export function ScreenshotCarousel({ images, autoplayMs, label = 'Screenshots', initialIndex = 0 }: ScreenshotCarouselProps) {
+export function ScreenshotCarousel({
+  images,
+  autoplayMs,
+  label = 'Screenshots',
+  initialIndex = 0,
+  effect = 'none',
+  showArrows = true,
+}: ScreenshotCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
 
   useEffect(() => {
@@ -32,7 +43,7 @@ export function ScreenshotCarousel({ images, autoplayMs, label = 'Screenshots', 
   const activeImage = images[activeIndex];
 
   return (
-    <div className="screenshot-carousel" aria-label={label}>
+    <div className={effect === 'fade' ? 'screenshot-carousel carousel-fade' : 'screenshot-carousel'} aria-label={label}>
       {images.length > 1 && (
         <div className="carousel-indicators">
           {images.map((image, index) => (
@@ -48,8 +59,20 @@ export function ScreenshotCarousel({ images, autoplayMs, label = 'Screenshots', 
         </div>
       )}
       <div className="carousel-stage">
-        <img src={activeImage.src} alt={activeImage.alt} />
-        {images.length > 1 && (
+        {effect === 'fade' ? (
+          images.map((image, index) => (
+            <img
+              key={image.src}
+              src={image.src}
+              alt={index === activeIndex ? image.alt : ''}
+              aria-hidden={index !== activeIndex}
+              className={index === activeIndex ? 'is-active' : undefined}
+            />
+          ))
+        ) : (
+          <img src={activeImage.src} alt={activeImage.alt} />
+        )}
+        {showArrows && images.length > 1 && (
           <>
             <button
               type="button"
