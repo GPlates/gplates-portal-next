@@ -62,35 +62,10 @@ export function SiteHeader({ variant = 'default', showAuthLinks = true }: SiteHe
 
           <div className="nav-menu-wrap">
             <div className="nav-menu-group">
-              <div className="nav-dropdown">
-                <button type="button" className="nav-toggle">Resources</button>
-                <div className="nav-panel">
-                  <a href="https://www.earthbyte.org/category/resources/">EarthByte Resources</a>
-                  <a href="https://www.earthbyte.org/category/gplates/">GPlates Resources</a>
-                  <a href="https://www.earthbyte.org/gplates-2-2-software-and-data-sets/">GPlates Sample Data</a>
-                </div>
-              </div>
-
-              <div className="nav-dropdown">
-                <button type="button" className="nav-toggle">Goto</button>
-                <div className="nav-panel">
-                  <a href="https://www.gplates.org">www.GPlates.org</a>
-                  <a href="https://www.earthbyte.org">www.EarthByte.org</a>
-                  <a href="https://discourse.gplates.org">Community Forum</a>
-                  <Link href="/#apps">Applications</Link>
-                  <Link href="/#people">People</Link>
-                  <Link href="/#sponsors">Sponsors</Link>
-                </div>
-              </div>
-
-              <div className="nav-dropdown">
-                <button type="button" className="nav-toggle">About Us</button>
-                <div className="nav-panel">
-                  <a href="https://www.earthbyte.org/people/">Our Team</a>
-                  <a href="https://www.earthbyte.org/contact-us-3/">Contact</a>
-                  <a href="/portal/faq">FAQ</a>
-                </div>
-              </div>
+              <Link href="/" className="nav-link">Home</Link>
+              <Link href="/#apps" className="nav-link">Apps</Link>
+              <Link href="/#people" className="nav-link">Team</Link>
+              <a href="https://www.earthbyte.org/contact-us-3/" className="nav-link">Contact</a>
             </div>
           </div>
 
