@@ -1,248 +1,429 @@
 'use client';
 
+import { Open_Sans, Poppins } from 'next/font/google';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { SiteFooter } from '../components/SiteFooter';
 import { SiteHeader } from '../components/SiteHeader';
+import { appCategories, apps, people, sponsors, type AppCategory } from './landingData';
+import './landing.css';
 
-const apps = [
-  { name: 'Vertical Gravity Gradient Grid', url: '/cesium/', iconUrl: '/img/vgg-icon.png', infoUrl: '/portal/vertical_gravity_gradient' },
-  { name: 'Gravity Anomaly Grid Reconstruction', url: '/cesium/?view=VGG-R', iconUrl: '/img/vggr-icon.png', infoUrl: '/portal/vertical_gravity_gradient_reconstruction/' },
-  { name: 'Seafloor Lithology', url: '/cesium/?view=seabed', iconUrl: '/img/seabed-icon.png', infoUrl: '/portal/seafloor/' },
-  { name: 'Rodinia Reconstruction', url: '/cesium/?view=Rodinia', iconUrl: '/img/rodinia-icon.png', infoUrl: '/portal/rodinia/' },
-  { name: 'EMAG2 Magnetic Anomaly Grid', url: '/cesium/?view=EMAG2_V2', iconUrl: '/img/emag2-icon.png', infoUrl: '/portal/emag2/' },
-  { name: 'EMAG2 Reconstruction', url: '/cesium/?view=EMAG2', iconUrl: '/img/emag2-reconstruction-icon.png', infoUrl: '/portal/emag2_reconstruction/' },
-  { name: 'SRTM15 Topography', url: '/cesium/?view=topo15', iconUrl: '/img/topo15-icon.png', infoUrl: '/portal/srtm15/' },
-  { name: 'Dynamic Topography', url: '/portal/dt/', iconUrl: '/img/topography-icon.png', infoUrl: '/portal/dynamic_topography' },
-  { name: 'GPlates Web Service', url: 'https://gwsdoc.gplates.org/', iconUrl: '/img/gplates-web-service-360x270.png', infoUrl: '' },
-  { name: 'Magnetic Picks', url: '/cesium/?view=GSFML', iconUrl: '/img/gsfml-icon.png', infoUrl: '/portal/gsfml/' },
-  { name: 'Geology', url: '/cesium/?view=Geology', iconUrl: '/img/geology-icon.png', infoUrl: '/portal/geology/' },
-  { name: 'Geology Reconstruction', url: '/cesium/?view=GeologyR', iconUrl: '/img/geology-r-icon.png', infoUrl: '/portal/geology/' },
-  { name: 'PyGPlates Notebooks', url: 'https://github.com/GPlates/pygplates-tutorials#readme', iconUrl: '/img/pygplates-teaching-360x270.png', infoUrl: '' },
-  { name: 'Rift Velocity', url: '/cesium/?view=rift_v', iconUrl: '/img/rift_v_icon-360x270.jpg', infoUrl: '' },
-  { name: 'Extinct Ridges', url: '/cesium/?view=ExRidges', iconUrl: '/img/ExRidges-360x270.png', infoUrl: '/portal/ExRidges' },
-  { name: 'Age Grids', url: '/cesium/?view=AgeGrid', iconUrl: '/img/agegrid-icon.png', infoUrl: '/portal/agegrid_reconstruction' },
-  { name: 'Present-day Age Grid', url: '/cesium/?view=AgeGridP', iconUrl: '/img/agegrid-p-360x270.png', infoUrl: '/portal/present_day_agegrid' },
-  { name: 'Contourites', url: '/cesium/?view=contourites', iconUrl: '/img/contourites-360x270.png', infoUrl: 'https://www.earthbyte.org/controls-on-the-global-distribution-of-contourite-drifts-insights-from-an-eddy-resolving-ocean-model/' },
-  { name: 'Rift Obliquity', url: '/cesium/?view=rift_ov', iconUrl: '/img/rift_ov_icon_360x270.jpg', infoUrl: '' },
-  { name: 'Deep Biosphere', url: '/cesium/?view=Biosphere', iconUrl: '/img/biosphere-icon-360x270.png', infoUrl: '/portal/biosphere/' },
-  { name: 'Bouguer and Isostatic Gravity Anomalies', url: '/cesium/?view=WGM2012', iconUrl: '/img/WGM2012-icon-360x270.png', infoUrl: 'https://www.earthbyte.org/world-gravity-map/' },
-  { name: 'Polymetallic Nodules', url: '/cesium/?view=Polymetallic_Nodules', iconUrl: '/img/nodules-icon-360x270.png', infoUrl: '/portal/polymetallic_nodules/' },
-  { name: 'Abyssal Hills', url: '/cesium/?view=abyssal_hills', iconUrl: '/img/abyssal-hill-icon-360x270.png', infoUrl: 'https://www.earthbyte.org/identifying-characteristic-and-anomalous-mantle-from-the-complex-relationship-between-abyssal-hill-roughness-and-spreading-rates/' },
-  { name: 'Topography Reconstruction', url: '/cesium/?view=topo_recon', iconUrl: '/img/topo-recon-360x270.png', infoUrl: '' },
-  { name: 'Global Lithological Map', url: '/cesium/?view=global_lithological_map', iconUrl: '/img/global-lithological-map-360x270.png', infoUrl: 'https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2012GC004370' },
-  { name: 'Spreading Parameters', url: '/cesium/?view=spreading_parameters', iconUrl: '/img/spread-parameters-icon-360x270.png', infoUrl: 'https://www.earthbyte.org/a-global-dataset-of-present-day-oceanic-crustal-age-and-seafloor-spreading-parameters/' },
-  { name: 'PaleoDEM', url: '/cesium/?view=PaleoDEM', iconUrl: '/img/paleo-DEM-360x270.png', infoUrl: 'https://www.earthbyte.org/paleodem-resource-scotese-and-wright-2018/' },
-  { name: 'Crustal And Lithospheric Thickness', url: '/cesium/?view=crustal_litho_thickness', iconUrl: '/img/crustal-thickness-360x270.png', infoUrl: 'https://www.earthbyte.org/webdav/ftp/earthbyte/gplates_portal/Afonso_etal_lithospheric_thickness_GJI2019/' },
-  { name: 'Time Machine', url: 'https://deeptime.world/TimeMachine/', iconUrl: '/img/web-gplates-360x270.png', infoUrl: 'https://docs.deeptime.world/' },
-  { name: 'Reconstruction Tree', url: '/map/r12ntree', iconUrl: '/img/reconstruction-tree-360x270.png', infoUrl: '' },
-];
+const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--lp-font-heading' });
+const openSans = Open_Sans({ subsets: ['latin'], variable: '--lp-font-body' });
 
-const people = [
-  { name: 'Dietmar Müller', title: 'Professor of Geophysics', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/dietmar.muller.php', photoUrl: '/img/dietmar-180x180.png' },
-  { name: 'Xiaodong Qin', title: 'Web Architect & Developer', work: 'The University of Sydney', url: 'https://www.linkedin.com/in/michael-chin-38745913', photoUrl: '/img/qin-180x180.png' },
-  { name: 'Simon Williams', title: 'Future Fellow', work: 'University of Tasmania', url: 'https://www.researchgate.net/profile/Simon_Williams9', photoUrl: '/img/Simon_Williams-180x180.png' },
-  { name: 'Adriana Dutkiewicz', title: 'Future Fellow', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/adriana.dutkiewicz.php', photoUrl: '/img/Adriana-180x180.jpg' },
-  { name: "Simon O'Callaghan", title: 'Senior Research Engineer', work: 'Data61', url: 'https://www.linkedin.com/in/simon-o-callaghan-07587633/', photoUrl: '/img/Simon-180x180.jpg' },
-  { name: 'David Sandwell', title: 'Professor of Geophysics', work: 'Scripps Institution of Oceanography', url: 'http://topex.ucsd.edu/sandwell/', photoUrl: '/img/sandwell-180x180.jpg' },
-  { name: 'Stefan Maus', title: 'Senior Scientist, Geomagnetism', work: '(CIRES) University of Colorado', url: 'http://geomag.org/info/smaus.html', photoUrl: '/img/stefan-180x180.jpg' },
-  { name: 'Zheng-Xiang Li', title: 'Professor and ARC Laureate Fellow', work: 'Curtin University', url: 'https://research.curtin.edu.au/supervisor/prof-zheng-xiang-li/', photoUrl: '/img/Z-Li-180x180.png' },
-  { name: 'Nicolas Flament', title: 'Associate Professor', work: 'University of Wollongong', url: 'https://scholars.uow.edu.au/display/nicolas_flament', photoUrl: '/img/Nicolas-180x180.jpg' },
-  { name: 'Michael Gurnis', title: 'John E. and Hazel S. Smits Professor of Geophysics', work: 'California Institute of Technology', url: 'http://web.gps.caltech.edu/~gurnis/', photoUrl: '/img/Gurnis-180x180.jpg' },
-  { name: 'Maria Seton', title: 'Associate Professor', work: 'The University of Sydney', url: 'http://sydney.edu.au/science/people/maria.seton.php', photoUrl: '/img/Maria-180x180.jpg' },
-  { name: 'Joanne Whittaker', title: 'Associate Professor', work: 'IMAS, Univ. of Tasmania', url: 'http://www.utas.edu.au/profiles/staff/imas/joanne-whittaker', photoUrl: '/img/Jo-Whittaker-180x180.jpg' },
-  { name: 'Sascha Brune', title: 'Senior Scientist and Head of the Geodynamic Modelling Section', work: 'GFZ German Research Centre for Geosciences', url: 'http://www.gfz-potsdam.de/en/section/geodynamic-modeling/staff/profil/sascha-brune/', photoUrl: '/img/Sascha_Brune_180x180.jpg' },
-  { name: 'Nathaniel Butterworth', title: 'Senior Research Informatics Officer', work: 'Sydney Informatics Hub', url: 'https://www.linkedin.com/in/nathaniel-butterworth-72003877', photoUrl: '/img/nathan-180x180.jpg' },
-  { name: 'Sarah MacLeod', title: '', work: '', url: 'http://www.earthbyte.org/tag/sarah-macleod/', photoUrl: '/img/SJM-180x180.jpg' },
-  { name: 'Mandi Thran', title: 'Flood Forecaster', work: 'Bureau of Meteorology', url: 'https://research.unsw.edu.au/people/dr-mandi-thran', photoUrl: '/img/mandi-180x180.jpg' },
-  { name: 'Christopher Scotese', title: 'Adjunct Professor', work: 'Emeritus, University of Texas', url: 'https://www.earth.northwestern.edu/our-people/affiliated-faculty/scotese-christopher.html', photoUrl: '/img/scotese-chris-180x180.jpg' },
-  { name: 'Juan Carlos Afonso', title: 'A/Prof.', work: ' ITC, University of Twente', url: 'https://www.juanafonso.com/', photoUrl: '/img/Juan-Carlos-Afonso-180x180.png' },
-];
+const PORTAL_LAUNCH_YEAR = 2015;
 
-const sponsors = [
-  {
-    name: 'AuScope',
-    description:
-      'was designed to put Australia at the forefront of international geoscience and geospatial research and to create geoscience applications for the next generation. Its aim was to assist in building Australia\'s wealth through improved and sustainable discovery, development and management of our minerals, energy and groundwater assets. It provides a step-change in our ability to spatially map Australia\'s location and internal deformation, in particular enhancing our ability to contribute to natural hazard prediction and management, both here and for our immediate neighbours.',
-    logoUrl: '/img/AuScope-logo.png',
-    url: 'http://www.auscope.org.au/'
-  },
-  {
-    name: 'The University of Sydney',
-    description:
-      'is an Australian public research university in Sydney. Founded in 1850, it is Australia\'s first university and is regarded as one of its most prestigious. In 2015, it was ranked 45th in the QS World University Rankings. Additionally, Sydney graduates have been ranked the most employable in Australia and 14th most employable in the world, in the top 0.1%. Five Nobel and two Crafoord laureates have been affiliated with the university as graduates and faculty. Its campus is ranked in the top 10 of the world\'s most beautiful universities by the British Daily Telegraph and The Huffington Post, spreading across the inner-city suburbs of Camperdown and Darlington.',
-    logoUrl: '/img/usyd-logo-black.png',
-    url: 'http://sydney.edu.au/'
-  },
-  {
-    name: 'EarthByte',
-    description:
-      'is an internationally leading eGeoscience collaboration between several Australian Universities, international centres of excellence and industry partners. One of the fundamental aims of the EarthByte Group is geodata synthesis through space and time, assimilating the wealth of disparate geological and geophysical data into a four-dimensional Earth model including tectonics, geodynamics and surface processes. The EarthByte Group is pursuing open innovation via collaborative software development, high performance and distributed computing, "Big Data" analysis and by making open access digital data collections available to the community.',
-    logoUrl: '/img/EarthByte-banner.png',
-    url: 'http://www.earthbyte.org/'
-  },
-  {
-    name: 'Caltech\'s Seismological Laboratory',
-    description:
-      ', an arm of the Division of Geological and Planetary Sciences (GPS), was established in 1921. It has a distinguished history of leadership in science and serving the public interest. Internationally recognized for excellence in geophysical research and academics and home to outstanding facilities in seismic networks, high performance computing, and mineral physics, the Seismo Lab is an ideal place for study and research. The Lab serves as a focal point for earthquake information in Southern California and the world.',
-    logoUrl: '/img/seismo_lab_logo.png',
-    url: 'http://www.seismolab.caltech.edu/'
-  },
-  {
-    name: 'Curtin University',
-    description:
-      'is Western Australia\'s largest university, and is proud of its practical focus on finding creative solutions to problems through the innovative application of technology. Curtin is an innovative, global university known for its high-impact research, strong industry partnerships and commitment to preparing you for jobs of the future. And Curtin is ranked in the top one per cent of universities worldwide in the highly regarded Academic Ranking of World Universities (ARWU) 2020.',
-    logoUrl: '/img/curtin-uni-logo.png',
-    url: 'https://www.curtin.edu.au/'
-  },
-];
+/* ---------- small inline icons (stroke icons, inherit currentColor) ---------- */
 
-const getAppTitleClass = (name: string) => {
-  const isLong = name.length > 26;
-  return isLong ? 'app-card-title app-card-title-long' : 'app-card-title';
+const icons: Record<string, ReactNode> = {
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="M12 3 2 8l10 5 10-5-10-5Z" />
+      <path d="m2 13 10 5 10-5M2 17.5 12 22l10-4.5" />
+    </>
+  ),
+  mountain: (
+    <>
+      <path d="m3 20 6-10 4 6 2-3 6 7H3Z" />
+      <circle cx="17" cy="6" r="2" />
+    </>
+  ),
+  code: (
+    <>
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+    </>
+  ),
+  notebook: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M9 7h6M9 11h6M9 15h3M3 7h2M3 12h2M3 17h2" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
+      <path d="M9 4v14M15 6v14" />
+    </>
+  ),
+  launch: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v6M12 7.5v.5" />
+    </>
+  ),
+  chevron: <path d="m6 9 6 6 6-6" />,
 };
 
-export default function HomePage() {
+function Icon({ name, size = 24 }: { name: keyof typeof icons; size?: number }) {
   return (
-    <main className="page-shell">
-      <SiteHeader />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
 
-      <section className="hero">
-        <div className="hero-background" />
-        <div className="hero-overlay" />
-        <div className="container hero-inner">
-          <div id="gplates-icon-div">
-            <img src="/img/newlogo.svg" alt="GPlates logo" width={81} height={81} />
+/* ---------- counters ---------- */
+
+function Counter({ value, label }: { value: number; label: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  // The server renders the final value; on the client, count up from zero the
+  // first time the counter scrolls into view (writes to the DOM, not state).
+  useEffect(() => {
+    const node = ref.current;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!node || reduceMotion || !('IntersectionObserver' in window)) return;
+
+    let frame = 0;
+    node.textContent = '0';
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        const start = performance.now();
+        const duration = 1400;
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          node.textContent = String(Math.round(value * (1 - Math.pow(1 - t, 3))));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        frame = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      node.textContent = String(value);
+    };
+  }, [value]);
+
+  return (
+    <div className="lp-counter">
+      <span className="lp-counter-value" ref={ref} suppressHydrationWarning>
+        {value}
+      </span>
+      <p>{label}</p>
+    </div>
+  );
+}
+
+/* ---------- content ---------- */
+
+const capabilities = [
+  { icon: 'globe', title: '3D visualisation', text: 'Explore geophysical and geological grids on an interactive Cesium globe, right in the browser.' },
+  { icon: 'layers', title: 'Plate reconstructions', text: 'Rewind gravity, magnetics, geology and age grids through geological time with GPlates.' },
+  { icon: 'mountain', title: 'Dynamic topography', text: 'Inspect surface dynamic topography from mantle convection models.' },
+  { icon: 'code', title: 'Reconstruction services', text: 'Reconstruct your own points and files with pyGPlates-powered web services.' },
+] as const;
+
+const services = [
+  {
+    icon: 'globe',
+    title: 'Virtual Earth',
+    text: 'Gravity, magnetic anomalies, topography, seafloor lithology and more, rendered on a 3D globe.',
+    href: '#apps',
+  },
+  {
+    icon: 'layers',
+    title: 'Deep-time reconstructions',
+    text: 'Interactive plate tectonic reconstructions of global datasets, back to the supercontinent Rodinia.',
+    href: '/cesium/?view=Rodinia',
+  },
+  {
+    icon: 'mountain',
+    title: 'Dynamic topography',
+    text: 'Compare published mantle convection models and extract profiles across the surface.',
+    href: '/portal/dt/',
+  },
+  {
+    icon: 'map',
+    title: 'Paleomap Maker',
+    text: 'Draw coastlines, cities and graticules for any reconstruction model and age, in any projection.',
+    href: '/map',
+  },
+  {
+    icon: 'code',
+    title: 'GPlates Web Service',
+    text: 'A REST API for reconstructing points, polygons and rasters with published plate models.',
+    href: 'https://gwsdoc.gplates.org/',
+  },
+  {
+    icon: 'notebook',
+    title: 'PyGPlates notebooks',
+    text: 'Jupyter notebooks that teach plate tectonic analysis with pyGPlates, step by step.',
+    href: 'https://github.com/GPlates/pygplates-tutorials#readme',
+  },
+] as const;
+
+const socialLinks = [
+  { href: 'https://twitter.com/earthbytegroup', label: 'Twitter', icon: '/img/twitter-128x128.png' },
+  { href: 'https://www.facebook.com/earthbyte', label: 'Facebook', icon: '/img/facebook-128x128.png' },
+  { href: 'https://www.youtube.com/channel/UCa41IQEhmmuXmz9J6iMfsnA', label: 'YouTube', icon: '/img/youtube-128x128.png' },
+  { href: 'https://www.instagram.com/explore/tags/earthbyte/top/', label: 'Instagram', icon: '/img/instagram-128x128.png' },
+];
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+function SectionHeader({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="lp-section-header">
+      <h2 className="lp-section-title">{title}</h2>
+      <span className="lp-section-rule" aria-hidden="true" />
+      <p className="lp-section-description">{description}</p>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  const [filter, setFilter] = useState<AppCategory | 'all'>('all');
+  const yearsOnline = new Date().getFullYear() - PORTAL_LAUNCH_YEAR;
+
+  const visibleApps = useMemo(() => (filter === 'all' ? apps : apps.filter((app) => app.category === filter)), [filter]);
+
+  return (
+    <main className={`landing ${poppins.variable} ${openSans.variable}`}>
+      <SiteHeader variant="overlay" />
+
+      {/* ---------- Hero ---------- */}
+      <section className="lp-hero" aria-labelledby="lp-hero-title">
+        <div className="lp-hero-inner">
+          <img className="lp-hero-logo" src="/img/newlogo.svg" alt="GPlates logo" width={84} height={84} />
+          <h1 id="lp-hero-title">Your Gateway to an Interactive Virtual Earth</h1>
+          <p className="lp-hero-lead">
+            Explore geophysical and geological data in 3D, and reconstruct the planet through deep time, all in your
+            browser.
+          </p>
+          <div className="lp-hero-actions">
+            <a href="#apps" className="lp-btn lp-btn-solid">
+              Explore the apps
+            </a>
+            <a href="https://discourse.gplates.org" target="_blank" rel="noreferrer" className="lp-btn">
+              Community forum
+            </a>
+            <a href="/portal/welcome" className="lp-btn">
+              Learn more
+            </a>
           </div>
-
-          <div id="info-div">
-            <h2>Your Gateway to an Interactive Virtual Earth</h2>
-            <p>3D Visualisation of Geophysical and Geological Data</p>
-            <p>Interactive Plate Tectonic Reconstructions</p>
-            <p>Interactive Surface Dynamic Topography</p>
-            <p>PyGPlates Reconstruction Services</p>
-
-            <div className="cta-row">
-              <a href="#apps" className="primary-btn">
-                Go To Apps &raquo;
+          <div className="lp-social">
+            {socialLinks.map((link) => (
+              <a key={link.label} href={link.href} aria-label={link.label} target="_blank" rel="noreferrer">
+                <img src={link.icon} alt="" width={22} height={22} />
               </a>
-              <a href="https://discourse.gplates.org" target="_blank" rel="noreferrer" className="community-btn">
-                Community Forum &raquo;
-              </a>
-              <a href="/portal/welcome" target="_blank" rel="noreferrer" className="learn-btn">
-                Learn More &raquo;
-              </a>
-            </div>
+            ))}
           </div>
+        </div>
+        <a href="#about" className="lp-scroll-hint" aria-label="Scroll to content">
+          <Icon name="chevron" size={28} />
+        </a>
+        <p className="lp-hero-credit">
+          Relief: NOAA ETOPO1 · Plate boundaries: Bird (2002); subduction zones in orange
+        </p>
+      </section>
 
-          <div id="social-media-bar">
-            <a href="https://twitter.com/earthbytegroup" aria-label="Twitter">
-              <img src="/img/twitter-128x128.png" alt="Twitter Icon" />
-            </a>
-            <a href="https://www.facebook.com/earthbyte" aria-label="Facebook">
-              <img src="/img/facebook-128x128.png" alt="Facebook Icon" />
-            </a>
-            <a href="https://www.youtube.com/channel/UCa41IQEhmmuXmz9J6iMfsnA" aria-label="YouTube">
-              <img src="/img/youtube-128x128.png" alt="YouTube Icon" />
-            </a>
-            <a href="https://www.instagram.com/explore/tags/earthbyte/top/" aria-label="Instagram">
-              <img src="/img/instagram-128x128.png" alt="Instagram Icon" />
-            </a>
+      {/* ---------- About ---------- */}
+      <section id="about" className="lp-section lp-about">
+        <div className="container lp-about-grid">
+          <div className="lp-about-copy">
+            <h2 className="lp-about-title">One portal, the whole Earth through time</h2>
+            <p>
+              The GPlates Portal is a gateway to web applications for the interactive visualisation of cutting-edge
+              geoscience datasets. It is built by the{' '}
+              <a href="https://www.earthbyte.org/" target="_blank" rel="noreferrer">
+                EarthByte Group
+              </a>{' '}
+              at the University of Sydney, developers of the open-source plate reconstruction software GPlates.
+            </p>
+            <ul className="lp-icon-boxes">
+              {capabilities.map((item) => (
+                <li key={item.title} className="lp-icon-box">
+                  <span className="lp-icon-ring">
+                    <Icon name={item.icon} />
+                  </span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lp-about-media">
+            <img
+              src="/img/agegrid-recon-1-800x470.png"
+              alt="Reconstructed seafloor age grid on the GPlates Portal globe"
+              width={800}
+              height={470}
+              loading="lazy"
+            />
           </div>
         </div>
       </section>
 
-      <section id="apps" className="section-block apps-section">
+      {/* ---------- Facts ---------- */}
+      <section className="lp-section lp-facts">
         <div className="container">
-          <div className="section-heading">
-            <hr className="style-1" />
+          <SectionHeader title="Facts" description="Free, open and running in any modern web browser." />
+          <div className="lp-counters">
+            <Counter value={apps.length} label="Interactive apps" />
+            <Counter value={people.length} label="Contributors" />
+            <Counter value={sponsors.length} label="Partner institutions" />
+            <Counter value={yearsOnline} label="Years online" />
           </div>
+        </div>
+      </section>
 
-          <div className="apps-grid">
-            {apps.map((app) => (
-              <article key={app.name} className="app-card" id={app.name.toLowerCase().replace(/\s+/g, '-') }>
-                <h4
-                  className={getAppTitleClass(app.name)}
-                  data-full-name={app.name}
-                  title={app.name}
-                >
-                  {app.name}
-                </h4>
-                <div className="thumbnail">
-                  <img src={app.iconUrl} alt={`${app.name} preview`} />
-                  <a href={app.url} className="thumb-overlay" aria-label={`Open ${app.name}`}>
-                    Click to launch
-                  </a>
-                </div>
-                <div className="app-info">
-                  <a
-                    href={app.infoUrl || undefined}
-                    className={app.infoUrl ? 'details-link' : 'details-link disabled-link'}
-                    onClick={(event) => {
-                      if (!app.infoUrl) {
-                        event.preventDefault();
-                      }
-                    }}
-                  >
-                    Details
-                  </a>
-                  <a href={app.url} className="launch-btn">
-                    Launch
-                  </a>
-                </div>
-              </article>
+      {/* ---------- Services ---------- */}
+      <section className="lp-section lp-services">
+        <div className="container">
+          <SectionHeader title="What you can do" description="From quick looks at global grids to scripted reconstructions." />
+          <div className="lp-service-grid">
+            {services.map((service) => (
+              <a
+                key={service.title}
+                href={service.href}
+                className="lp-service-box"
+                {...(isExternal(service.href) ? { target: '_blank', rel: 'noreferrer' } : {})}
+              >
+                <span className="lp-service-icon">
+                  <Icon name={service.icon} />
+                </span>
+                <h3>{service.title}</h3>
+                <p>{service.text}</p>
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="people" className="section-block people-section">
+      {/* ---------- Call to action ---------- */}
+      <section className="lp-cta">
+        <div className="container lp-cta-inner">
+          <div>
+            <h2>Join the GPlates community</h2>
+            <p>
+              Ask questions, share reconstructions and get help from GPlates developers and users around the world.
+            </p>
+          </div>
+          <a href="https://discourse.gplates.org" target="_blank" rel="noreferrer" className="lp-btn">
+            Visit the forum
+          </a>
+        </div>
+      </section>
+
+      {/* ---------- Apps (portfolio) ---------- */}
+      <section id="apps" className="lp-section lp-apps">
         <div className="container">
-          <div className="section-heading">
-            <hr className="style-1" />
+          <SectionHeader title="Applications" description="Launch any app straight into the globe, or read the details first." />
+
+          <div className="lp-filters" role="group" aria-label="Filter applications">
+            {appCategories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                className={filter === category.id ? 'lp-filter is-active' : 'lp-filter'}
+                aria-pressed={filter === category.id}
+                onClick={() => setFilter(category.id)}
+              >
+                {category.label}
+              </button>
+            ))}
           </div>
 
-          <div className="people-grid">
-            {people.map((person) => (
-              <article key={person.name} className="person-card">
-                <a href={person.url} className="person-photo-link">
-                  <img src={person.photoUrl} alt={`${person.name} portrait`} />
+          <div className="lp-app-grid">
+            {visibleApps.map((app) => (
+              <article key={app.name} className="lp-app" id={app.name.toLowerCase().replace(/\s+/g, '-')}>
+                <a href={app.url} className="lp-app-media" aria-label={`Launch ${app.name}`}>
+                  <img src={app.iconUrl} alt="" loading="lazy" />
                 </a>
-                <strong className="person-title">{person.title}</strong>
-                <strong className="person-name">{person.name}</strong>
-                <strong className="person-work">{person.work}</strong>
+                <div className="lp-app-overlay">
+                  <h3 title={app.name}>{app.name}</h3>
+                  <div className="lp-app-actions">
+                    <a href={app.url} className="lp-app-action" title={`Launch ${app.name}`}>
+                      <Icon name="launch" size={18} />
+                      <span>Launch</span>
+                    </a>
+                    {app.infoUrl ? (
+                      <a href={app.infoUrl} className="lp-app-action" title={`About ${app.name}`}>
+                        <Icon name="info" size={18} />
+                        <span>Details</span>
+                      </a>
+                    ) : null}
+                  </div>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section-block sponsors-section">
+      {/* ---------- People (team) ---------- */}
+      <section id="people" className="lp-section lp-team">
         <div className="container">
-          <div className="section-heading">
-            <hr id="sponsors-hr" className="style-1" />
-          </div>
-
-          <div className="sponsors-list">
-            {sponsors.map((sponsor) => (
-              <div key={sponsor.name} className="sponsor-row">
-                <div className="sponsor-logo-wrap">
-                  <a href={sponsor.url}>
-                    <img src={sponsor.logoUrl} alt={`${sponsor.name} logo`} />
-                  </a>
-                </div>
-                <div className="sponsor-copy">
-                  <p>
-                    <strong>{sponsor.name}</strong>
-                    {` ${sponsor.description}`}
-                  </p>
-                </div>
-              </div>
+          <SectionHeader title="People" description="The researchers and developers behind the portal's data and software." />
+          <div className="lp-team-grid">
+            {people.map((person) => (
+              <a key={person.name} href={person.url} className="lp-member" target="_blank" rel="noreferrer">
+                <span className="lp-member-photo">
+                  <img src={person.photoUrl} alt="" loading="lazy" width={180} height={180} />
+                </span>
+                <strong>{person.name}</strong>
+                {person.title ? <span className="lp-member-title">{person.title}</span> : null}
+                {person.work ? <span className="lp-member-work">{person.work}</span> : null}
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      <SiteFooter />
+      {/* ---------- Sponsors ---------- */}
+      <section id="sponsors" className="lp-section lp-sponsors">
+        <div className="container">
+          <SectionHeader title="Sponsors & partners" description="The GPlates Portal is supported by these organisations." />
+          <div className="lp-sponsor-logos">
+            {sponsors.map((sponsor) => (
+              <a key={sponsor.name} href={sponsor.url} target="_blank" rel="noreferrer" title={sponsor.name}>
+                <img src={sponsor.logoUrl} alt={`${sponsor.name} logo`} loading="lazy" />
+              </a>
+            ))}
+          </div>
+          <div className="lp-sponsor-list">
+            {sponsors.map((sponsor) => (
+              <details key={sponsor.name} className="lp-sponsor">
+                <summary>{sponsor.name}</summary>
+                <p>
+                  <strong>{sponsor.name}</strong>
+                  {sponsor.description.startsWith(',') ? sponsor.description : ` ${sponsor.description}`}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      <SiteFooter variant="static" />
     </main>
   );
 }

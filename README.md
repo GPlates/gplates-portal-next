@@ -36,3 +36,9 @@ The viewer (rewritten without Dojo), plus the model lists at `/portal/dt` and `/
 - **Model list**: `src/lib/dynamicTopography/models.json`, built from the old portal by `scripts/build_dt_models.py`. Public models only.
 - **Profile**: generated sample values for now, labelled as such in the chart and the CSV. Set `NEXT_PUBLIC_DT_PROFILE_SOURCE=gws` once GWS has the endpoint described in `docs/dynamic-topography-gws-api.md`.
 - **Globe images**: still served by the old portal, through the `/legacy-portal` rewrite in `next.config.mjs` (it sends no CORS header). After the JPEGs are copied to the data server, set `NEXT_PUBLIC_DT_RASTER_SOURCE=tiles` and remove the rewrite.
+
+## Landing page (`/`)
+
+Styled after the [Regna](https://bootstrapmade.com/demo/Regna/) one-page template (issue #18). Content (apps, people, sponsors and the app filter categories) lives in `src/app/landingData.ts`; styles are in `src/app/landing.css`, scoped under `.landing`. `SiteHeader variant="overlay"` and `SiteFooter variant="static"` are used only here; other pages keep the default header and footer.
+
+The hero image `public/img/landing/hero-earth.*` is rendered by `scripts/render_hero_image.py` from NOAA ETOPO1 relief and the Bird (2002) PB2002 plate boundaries; see the script header for the inputs. The call-to-action band reuses the SW Indian Ridge vertical gravity gradient render.

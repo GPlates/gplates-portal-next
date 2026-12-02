@@ -3,14 +3,29 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  /**
+   * 'default' hides the bar on scroll-down (all portal pages).
+   * 'overlay' starts transparent over a full-screen hero and turns solid once
+   * the page scrolls (landing page).
+   */
+  variant?: 'default' | 'overlay';
+};
+
+export function SiteHeader({ variant = 'default' }: SiteHeaderProps) {
   const [isVisible, setIsVisible] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > 60);
+
+      if (variant === 'overlay') {
+        return;
+      }
 
       if (currentScrollY <= 40) {
         setIsVisible(true);
@@ -24,11 +39,17 @@ export function SiteHeader() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [variant]);
+
+  const classes = ['legacy-header', isVisible ? 'header-visible' : 'header-hidden'];
+  if (variant === 'overlay') {
+    classes.push('header-overlay', isScrolled ? 'header-solid' : 'header-transparent');
+  }
 
   return (
-    <header className={`legacy-header ${isVisible ? 'header-visible' : 'header-hidden'}`}>
+    <header className={classes.join(' ')}>
       <nav className="legacy-navbar" aria-label="Main navigation">
         <div className="container legacy-nav-inner">
           <div className="brand-wrap">
@@ -56,7 +77,7 @@ export function SiteHeader() {
                   <a href="https://discourse.gplates.org">Community Forum</a>
                   <Link href="/#apps">Applications</Link>
                   <Link href="/#people">People</Link>
-                  <Link href="/#sponsors-hr">Sponsors</Link>
+                  <Link href="/#sponsors">Sponsors</Link>
                 </div>
               </div>
 
