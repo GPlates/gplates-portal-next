@@ -70,7 +70,8 @@ export function DynamicTopographyViewer({ modelId, name }: { modelId: string; na
   const [latInput, setLatInput] = useState(String(START.lat));
   const [inputError, setInputError] = useState<string | null>(null);
   const [point, setPoint] = useState(START);
-  const [profile, setProfile] = useState<ProfileState>({ status: 'idle' });
+  // the last profile fetched, tagged with the request it answers (see profileKey)
+  const [profileResult, setProfileResult] = useState<{ key: string; state: ProfileState } | null>(null);
   const [enlarged, setEnlarged] = useState<'profile' | 'legend' | null>(null);
 
   // the click handler is registered once, so it reads the frame through a ref
@@ -81,6 +82,13 @@ export function DynamicTopographyViewer({ modelId, name }: { modelId: string; na
 
   const time = times[timeIndex];
   const profileFrame = frame === 'mantle' ? null : frame;
+  // A result for any other model/point/frame is stale, so the current one is still loading.
+  const profileKey = profileFrame ? `${modelId}|${point.lon}|${point.lat}|${profileFrame}` : null;
+  const profile: ProfileState = !profileKey
+    ? { status: 'idle' }
+    : profileResult?.key === profileKey
+      ? profileResult.state
+      : { status: 'loading' };
 
   // create the globe once
   useEffect(() => {
@@ -221,18 +229,20 @@ export function DynamicTopographyViewer({ modelId, name }: { modelId: string; na
 
   // the profile for the point
   useEffect(() => {
-    if (!profileFrame) return;
+    if (!profileFrame || !profileKey) return;
     const controller = new AbortController();
-    setProfile({ status: 'loading' });
     fetchProfile(modelId, point.lon, point.lat, profileFrame, controller.signal)
-      .then((p) => setProfile({ status: 'ready', profile: p }))
+      .then((p) => setProfileResult({ key: profileKey, state: { status: 'ready', profile: p } }))
       .catch((err) => {
         if (controller.signal.aborted) return;
         console.error(err);
-        setProfile({ status: 'error', message: 'Could not get the profile for this point.' });
+        setProfileResult({
+          key: profileKey,
+          state: { status: 'error', message: 'Could not get the profile for this point.' },
+        });
       });
     return () => controller.abort();
-  }, [modelId, point, profileFrame]);
+  }, [modelId, point, profileFrame, profileKey]);
 
   // graticule grid and labels
   useEffect(() => {
@@ -390,7 +400,6 @@ export function DynamicTopographyViewer({ modelId, name }: { modelId: string; na
           onClick={() => setEnlarged('legend')}
           aria-label="Enlarge the legend"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={model.legend} alt="Legend" />
           <span className="dt-hint">Click to enlarge the legend.</span>
         </button>
@@ -463,7 +472,6 @@ export function DynamicTopographyViewer({ modelId, name }: { modelId: string; na
             {enlarged === 'profile' && ready ? (
               <ProfileChart profile={ready} currentTime={Number(time)} width={900} height={600} />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
               <img src={model.legend} alt="Legend" className="dt-modal-legend" />
             )}
           </div>
