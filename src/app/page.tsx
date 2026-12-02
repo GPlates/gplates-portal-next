@@ -103,7 +103,7 @@ const getAppTitleClass = (name: string) => {
 export default function HomePage() {
   return (
     <main className="page-shell">
-      <SiteHeader />
+      <SiteHeader showAuthLinks={false} />
 
       <section className="hero">
         <div className="hero-background" />
