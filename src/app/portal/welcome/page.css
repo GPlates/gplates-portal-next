@@ -45,7 +45,6 @@
   margin-bottom: 8px;
 }
 
-welcome-section,
 .welcome-section {
   margin-top: 22px;
 }
@@ -110,5 +109,124 @@ welcome-section,
   .featurette-image {
     flex-basis: auto;
     width: 100%;
+  }
+}
+
+/* ---------- polish ---------- */
+
+.welcome-content {
+  margin-top: 24px;
+  margin-bottom: 72px;
+  padding: 44px 52px 48px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 40px rgba(20, 35, 60, 0.12);
+  backdrop-filter: blur(4px);
+}
+
+.welcome-hero {
+  margin: 0 auto;
+}
+
+.welcome-hero h1 {
+  margin-bottom: 22px;
+}
+
+.welcome-bullets {
+  margin: 18px 0 22px;
+  padding-left: 0;
+  list-style: none;
+}
+
+.welcome-bullets li {
+  position: relative;
+  padding-left: 26px;
+}
+
+.welcome-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 0.75em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5bc0de;
+}
+
+.welcome-section {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 1px solid #e6e9ee;
+}
+
+.welcome-section h2 {
+  position: relative;
+  padding-bottom: 12px;
+  font-size: 28px;
+}
+
+.welcome-section h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+  background: #5bc0de;
+}
+
+.featurette-copy a {
+  color: #0a6bb8;
+}
+
+.featurette-image img {
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  transition: transform 0.3s ease;
+}
+
+.featurette-image a:hover img {
+  transform: translateY(-3px);
+}
+
+.welcome-callout {
+  margin: 36px 0 0;
+}
+
+.welcome-callout .legacy-success-btn {
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-size: 15px;
+  box-shadow: 0 6px 16px rgba(92, 184, 92, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.welcome-callout .legacy-success-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(92, 184, 92, 0.4);
+}
+
+.welcome-section .screenshot-carousel {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.welcome-reference-list {
+  padding: 16px 20px;
+  border-left: 4px solid #5bc0de;
+  border-radius: 0 6px 6px 0;
+  background: #f5f8fb;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .welcome-content {
+    padding: 28px 20px 32px;
+  }
+
+  .featurette-image {
+    margin-top: 20px;
   }
 }

@@ -32,8 +32,7 @@ export default function WelcomePage() {
           <h1>Welcome to GPlates Portal</h1>
           <p>
             The GPlates Portal is a gateway to a series of web applications for the interactive visualisation
-            of cutting-edge geoscience datasets, all possible within freely available web browsers. Use the
-            links on the left side of this page to access visualisations of:
+            of cutting-edge geoscience datasets, all possible within freely available web browsers. Highlights include:
           </p>
 
           <ul className="welcome-bullets">
@@ -59,14 +58,13 @@ export default function WelcomePage() {
 
           <p>
             The 3D visualisations are powered by{' '}
-            <a href="http://cesiumjs.org/index.html" target="_blank" rel="noreferrer">Cesium</a> - for general
-            information on using how to use Cesium, and browser compatibility,{' '}
-            <a href="/portal/faq" target="_blank" rel="noreferrer">click here</a>.
+            <a href="https://cesium.com/" target="_blank" rel="noreferrer">Cesium</a>. For help using Cesium and
+            browser compatibility, see the <a href="/portal/faq">FAQ</a>.
           </p>
         </section>
 
         <section className="welcome-section">
-          <h2>About Earthbyte</h2>
+          <h2>About EarthByte</h2>
           <div className="featurette">
             <div className="featurette-copy">
               <p>
@@ -80,7 +78,7 @@ export default function WelcomePage() {
               </p>
 
               <p>
-                The EarthByte Group leads the development of open-source plate reconstruction software --{' '}
+                The EarthByte Group leads the development of open-source plate reconstruction software,{' '}
                 <a href="http://www.gplates.org" target="_blank" rel="noreferrer">GPlates</a>. GPlates enables the
                 interactive manipulation of plate-tectonic reconstructions and the visualisation of geodata through
                 geological time, and it facilitates interoperability of plate tectonic data and models with geodynamic
@@ -109,7 +107,7 @@ export default function WelcomePage() {
 
             <div className="featurette-image">
               <a href="/img/earthbyte_group_June2016_original.jpg" target="_blank" rel="noreferrer">
-                <img src="/img/earthbyte_group_June2016.jpg" alt="EarthByte Logo" />
+                <img src="/img/earthbyte_group_June2016.jpg" alt="The EarthByte Group, June 2016" />
               </a>
             </div>
           </div>
@@ -123,7 +121,7 @@ export default function WelcomePage() {
 
         <section className="welcome-section">
           <h2>Screenshots</h2>
-          <ScreenshotCarousel images={screenshotImages} autoplayMs={5000} initialIndex={2} label="GPlates Portal screenshots" />
+          <ScreenshotCarousel images={screenshotImages} autoplayMs={5000} initialIndex={2} label="GPlates Portal screenshots" effect="fade" showArrows={false} />
         </section>
 
         <section className="welcome-section">
